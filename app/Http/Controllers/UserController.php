@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Hash;
 use Illuminate\Http\Request;
 use App\Models\User;
 class UserController extends Controller
@@ -25,16 +26,23 @@ class UserController extends Controller
 
     public function login(Request $request)
     {
+        $user = User::where('email', $request->email)->first();
         $valide = $request->validate([
-            'email' => 'required|unique:users,email',
+            'email' => 'required|email',
             'password' => 'required|string|min:8'
         ]);
-        if (!User::where('email', $request->email)->first()) {
+        if (!$user) {
             return response()->json(
                 [
                     'message' => 'email not fount'
-                ]
+                ],
+                404
             );
         }
+        if (!Hash::check($request->password, $user->password)) {
+            return response()->json(['message' => 'password incorrecte'], 404);
+        }
+        $token = $user->createToken('login_token');
+        return response()->json(['user'=>$user,'token'=>$token,'message'=>'login']);
     }
 }
