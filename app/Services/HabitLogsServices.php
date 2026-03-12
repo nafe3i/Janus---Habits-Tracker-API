@@ -8,16 +8,9 @@ use Carbon\Carbon;
 
 class HabitLogsServices
 {
-    // public function createHabitLogs(array $data)
-    // {
-    //     return logHabit::create($data);
-    // }
+   
 
-    // public function isDonneToday($id)
-    // {
-    //     $habit = Habit::find($id);
-    //     return $habit->logs()->where('logged_at', today())->exists();
-    // }
+   
 
     public function habitStreak($habit)
     {
