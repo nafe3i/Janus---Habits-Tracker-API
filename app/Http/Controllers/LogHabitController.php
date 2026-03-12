@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Habit;
 use App\Models\logHabit;
+use App\Services\HabitLogsServices;
 use Auth;
 use Illuminate\Http\Request;
 
@@ -90,9 +91,35 @@ class LogHabitController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(logHabit $logHabit)
+    public function showStatic(Request $request, $id, HabitLogsServices $habitLogsServices)
     {
+        $user = $request->user();
+        $habit = $user->habits()->find($id);
 
+        if (!$habit) {
+            return response()->json(
+                [
+                    "success" => false,
+                    "data" => [],
+                    "message" => "Cette habitude n'existe pas."
+                ],
+                404
+            );
+        }
+
+        return response()->json(
+            [
+                "success" => true,
+                "data" => [
+                    'streak' => $habitLogsServices->habitStreak($habit),
+                    'longest_streak' => $habitLogsServices->habitLongestStreak($habit),
+                    'complation_total' => $habitLogsServices->habitComplitionTotal($habit),
+                    'complation_rate_thisMounth' => $habitLogsServices->habitComplitionRateInMounth($habit)
+                ],
+                "message" => "L'histoque d'habitude."
+            ],
+            201
+        );
     }
 
     /**
