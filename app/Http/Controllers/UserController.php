@@ -18,31 +18,63 @@ class UserController extends Controller
         $token = $user->createToken('api_login');
         return response()->json(
             [
-                'user' => $user,
-                'token' => $token
-            ]
+                "success" => true,
+                "data" => [
+                    'user' => $user,
+                    'token' => $token
+                ]
+            ],
+            201
         );
     }
 
     public function login(Request $request)
     {
-        $user = User::where('email', $request->email)->first();
         $valide = $request->validate([
             'email' => 'required|email',
             'password' => 'required|string|min:8'
         ]);
+        $user = User::where('email', $valide['email'])->first();
+
         if (!$user) {
             return response()->json(
                 [
+                    "success" => false,
                     'message' => 'email not fount'
                 ],
-                404
+                401
             );
         }
         if (!Hash::check($request->password, $user->password)) {
-            return response()->json(['message' => 'password incorrecte'], 404);
+            return response()->json([
+                "success" => false,
+                'message' => 'password incorrecte'
+            ], 401);
         }
-        $token = $user->createToken('login_token');
-        return response()->json(['user'=>$user,'token'=>$token,'message'=>'login']);
+        $token = $user->createToken('login_token')->plainTextToken;
+        return response()->json([
+            'succes' => true,
+            'user' => $user,
+            'token' => $token,
+            'message' => 'login'
+        ], 200);
+    }
+    public function logout(Request $request)
+    {
+        $request->user()->currentAccessToken()->delete();
+        // $request->user()->tokens()->delete();
+        return response()->json([
+            "success" => true,
+            "data" => null,
+            'message' => 'logout succes'
+        ], 200);
+    }
+    public function user(Request $request)
+    {
+        return response()->json([
+            "success" => true,
+            "data" => $request->user(),
+            "message" => "Utilisateur récupéré"
+        ], 200);
     }
 }
