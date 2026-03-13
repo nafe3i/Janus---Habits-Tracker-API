@@ -3,10 +3,13 @@
 use App\Http\Controllers\HabitController;
 use App\Http\Controllers\LogHabitController;
 use App\Http\Controllers\UserController;
+use App\Services\HabitLogsServices;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use function PHPUnit\Framework\returnArgument;
-
+Route::get('/get',function(){
+    return response()->json('hello');
+});
 //auth route
 Route::post('/register', [UserController::class, 'create']);
 Route::post('/login', [UserController::class, 'login']);
@@ -23,5 +26,9 @@ Route::middleware('auth:sanctum')->group(function () {
     //logs routes
     Route::post("/habits/{id}/logs", [LogHabitController::class, 'store']);
     Route::get("/habits/{id}/logs", [LogHabitController::class, 'index']);
+    Route::delete('/habits/{id}/stats', [LogHabitController::class, 'delete']);
+    Route::get('/habits/{id}/stats', [HabitController::class, 'showStatic']);
+    Route::get('stats/overview', [HabitLogsServices::class, 'overview']);
+
 });
 //[HabitController::class,'show'])
