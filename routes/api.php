@@ -7,9 +7,7 @@ use App\Services\HabitLogsServices;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use function PHPUnit\Framework\returnArgument;
-Route::get('/get',function(){
-    return response()->json('hello');
-});
+
 //auth route
 Route::post('/register', [UserController::class, 'create']);
 Route::post('/login', [UserController::class, 'login']);
